@@ -1,5 +1,6 @@
 const express = require("express");
 const dotenv = require("dotenv");
+const cors = require("cors");
 //env variable load
 dotenv.config();
 const { connectDB } = require("./src/config/database");
@@ -12,6 +13,12 @@ const PORT = process.env.PORT || 5000;
 
 //middleware to parse JSON
 app.use(express.json());
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  })
+);
 app.use(express.urlencoded({ extended: true }));
 
 // routes
