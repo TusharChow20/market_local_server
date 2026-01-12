@@ -6,6 +6,7 @@ dotenv.config();
 const { connectDB } = require("./src/config/database");
 const userRoutes = require("./src/routes/userRoutes");
 const errorHandler = require("./src/middlewares/errorHandler");
+const User = require("./src/models/User");
 
 //initialize express
 const app = express();
@@ -22,7 +23,7 @@ app.use(
 app.use(express.urlencoded({ extended: true }));
 
 // routes
-app.use("/users", userRoutes);
+app.use("/api/users", userRoutes);
 
 // test route
 app.get("/", (req, res) => {
@@ -31,13 +32,17 @@ app.get("/", (req, res) => {
 
 // Error handling middleware
 app.use(errorHandler);
+
 //connect to database and start server
 connectDB()
-  .then(() => {
+  .then(async () => {
+    // Create indexes
+    await User.createIndexes();
+
     app.listen(PORT, () => {
-      console.log(`Server is running on port ${PORT}`);
+      console.log(`✅ Server is running on port ${PORT}`);
     });
   })
   .catch((err) => {
-    console.error("Failed to connect to database:", err);
+    console.error("❌ Failed to connect to database:", err);
   });
